@@ -3,13 +3,17 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: CertiGen — Bulk Certificate Generator API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: templates
+    description: Certificate template operations
+  - name: jobs
+    description: Generation job operations
 paths:
   /healthz:
     get:
@@ -24,6 +28,166 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /templates:
+    get:
+      operationId: listTemplates
+      tags: [templates]
+      summary: List all templates
+      responses:
+        "200":
+          description: List of templates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Template"
+    post:
+      operationId: createTemplate
+      tags: [templates]
+      summary: Create a new template
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TemplateInput"
+      responses:
+        "201":
+          description: Created template
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Template"
+
+  /templates/{id}:
+    get:
+      operationId: getTemplate
+      tags: [templates]
+      summary: Get a template by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Template
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Template"
+        "404":
+          description: Not found
+    put:
+      operationId: updateTemplate
+      tags: [templates]
+      summary: Update a template
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TemplateUpdate"
+      responses:
+        "200":
+          description: Updated template
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Template"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteTemplate
+      tags: [templates]
+      summary: Delete a template
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /jobs:
+    get:
+      operationId: listJobs
+      tags: [jobs]
+      summary: List all generation jobs
+      responses:
+        "200":
+          description: List of jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Job"
+    post:
+      operationId: createJob
+      tags: [jobs]
+      summary: Record a completed generation job
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobInput"
+      responses:
+        "201":
+          description: Created job record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+
+  /jobs/{id}:
+    get:
+      operationId: getJob
+      tags: [jobs]
+      summary: Get a job by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+        "404":
+          description: Not found
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [jobs]
+      summary: Get dashboard stats
+      responses:
+        "200":
+          description: Aggregated stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +198,171 @@ components:
       required:
         - status
 
+    TemplateField:
+      type: object
+      required:
+        - key
+        - label
+        - xRatio
+        - yRatio
+        - fontSize
+        - fontFamily
+        - color
+        - align
+      properties:
+        key:
+          type: string
+          description: Variable key, e.g. student_name
+        label:
+          type: string
+          description: Human-readable label shown in the UI
+        xRatio:
+          type: number
+          description: Horizontal position as ratio of canvas width (0–1)
+        yRatio:
+          type: number
+          description: Vertical position as ratio of canvas height (0–1)
+        fontSize:
+          type: integer
+          description: Font size in pixels at base resolution
+        fontFamily:
+          type: string
+          description: CSS font family name
+        color:
+          type: string
+          description: Hex color, e.g. "#1A2B4C"
+        align:
+          type: string
+          enum: [left, center, right]
+        bold:
+          type: boolean
+        italic:
+          type: boolean
+
+    Template:
+      type: object
+      required:
+        - id
+        - name
+        - fields
+        - totalGenerated
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        backgroundImage:
+          type: ["string", "null"]
+          description: Base64-encoded background image (data URL)
+        fields:
+          type: array
+          items:
+            $ref: "#/components/schemas/TemplateField"
+        totalGenerated:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    TemplateInput:
+      type: object
+      required:
+        - name
+        - fields
+      properties:
+        name:
+          type: string
+          minLength: 1
+        backgroundImage:
+          type: ["string", "null"]
+        fields:
+          type: array
+          items:
+            $ref: "#/components/schemas/TemplateField"
+
+    TemplateUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        backgroundImage:
+          type: ["string", "null"]
+        fields:
+          type: array
+          items:
+            $ref: "#/components/schemas/TemplateField"
+
+    Job:
+      type: object
+      required:
+        - id
+        - templateId
+        - templateName
+        - status
+        - recipientCount
+        - failedCount
+        - createdAt
+      properties:
+        id:
+          type: integer
+        templateId:
+          type: integer
+        templateName:
+          type: string
+        status:
+          type: string
+          enum: [completed, failed]
+        recipientCount:
+          type: integer
+        failedCount:
+          type: integer
+        errorLog:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    JobInput:
+      type: object
+      required:
+        - templateId
+        - status
+        - recipientCount
+        - failedCount
+      properties:
+        templateId:
+          type: integer
+        status:
+          type: string
+          enum: [completed, failed]
+        recipientCount:
+          type: integer
+        failedCount:
+          type: integer
+        errorLog:
+          type: ["string", "null"]
+
+    Stats:
+      type: object
+      required:
+        - totalTemplates
+        - totalJobs
+        - totalCertificatesGenerated
+        - recentJobs
+      properties:
+        totalTemplates:
+          type: integer
+        totalJobs:
+          type: integer
+        totalCertificatesGenerated:
+          type: integer
+        recentJobs:
+          type: array
+          items:
+            $ref: "#/components/schemas/Job"

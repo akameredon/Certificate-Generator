@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "CertiGen — Bulk Certificate Generator"
+version = "1.0.0"
+id = "artifacts/certigen"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23073
+
+[services.development]
+run = "pnpm --filter @workspace/certigen run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/certigen", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/certigen/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23073"
+BASE_PATH = "/"
