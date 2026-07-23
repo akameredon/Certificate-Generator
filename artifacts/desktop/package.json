@@ -1,0 +1,73 @@
+{
+  "name": "@workspace/certigen-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CertiGen — Offline Desktop Certificate Generator",
+  "main": "dist/main.js",
+  "scripts": {
+    "build:frontend": "pnpm --filter @workspace/certigen build",
+    "build:electron": "node build.mjs",
+    "build": "pnpm run build:frontend && pnpm run build:electron",
+    "package:linux": "pnpm run build && electron-builder --linux",
+    "package:win": "pnpm run build && electron-builder --win",
+    "package:mac": "pnpm run build && electron-builder --mac",
+    "dev": "node build.mjs && electron dist/main.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.3",
+    "@types/node": "^22.15.21",
+    "electron": "^36.4.0",
+    "electron-builder": "^26.0.12",
+    "esbuild": "^0.25.5",
+    "typescript": "^5.7.3"
+  },
+  "build": {
+    "appId": "com.certigen.desktop",
+    "productName": "CertiGen",
+    "copyright": "Copyright © 2024 CertiGen",
+    "asar": true,
+    "directories": {
+      "output": "release",
+      "buildResources": "build-resources"
+    },
+    "files": [
+      "dist/**/*",
+      "node_modules/**/*",
+      "!node_modules/*/{CHANGELOG.md,README.md,readme.md,test,__tests__,tests,example,examples}",
+      "!node_modules/.cache"
+    ],
+    "extraResources": [
+      {
+        "from": "../certigen/dist",
+        "to": "app",
+        "filter": ["**/*"]
+      }
+    ],
+    "linux": {
+      "target": [{ "target": "AppImage", "arch": ["x64"] }],
+      "category": "Office"
+    },
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["x64", "arm64"] }],
+      "category": "public.app-category.productivity"
+    },
+    "npmRebuild": false,
+    "electronVersion": "36.4.0"
+  }
+}

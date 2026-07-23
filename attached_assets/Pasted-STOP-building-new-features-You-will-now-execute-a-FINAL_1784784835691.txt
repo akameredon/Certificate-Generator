@@ -1,0 +1,46 @@
+STOP building new features. You will now execute a FINAL DELIVERY SPRINT with zero tolerance for partial completion or false "done" claims.
+
+CONTEXT: CertiGen is a bulk certificate generator for Nigerian schools. The core engine (WYSIWYG editor, bulk PDF gen, ZIP download, job history) is already built and working. What remains is the gap between "working prototype" and "sellable ₦10M product." You will close that gap completely, one item at a time, with verifiable proof at each step.
+
+RULES FOR THIS SESSION:
+1. You will NOT mark any task "complete" without showing me actual working proof (screenshot, terminal output, or a test I can run myself).
+2. You will NOT skip ahead to the next item until the current one is verified working end-to-end.
+3. If you hit a blocker, you STOP and tell me exactly what's blocking you — you do not silently switch to a different approach or fake a partial implementation.
+4. No placeholder code, no "TODO: implement later," no mock data pretending to be real output.
+
+EXECUTE IN THIS ORDER:
+
+1. ELECTRON WRAPPER (offline desktop app)
+   - Wrap the existing web app in Electron so it runs as a standalone .exe (Windows) and .dmg (Mac) with NO internet dependency.
+   - The local database (student data, templates, job history) must run embedded (SQLite or equivalent) — not calling any external server.
+   - PROOF REQUIRED: I must be able to disconnect my machine from WiFi, open the installed app, upload a CSV, generate certificates, and download the ZIP — fully offline.
+
+2. INSTITUTION BRANDING
+   - Add a Settings screen where an admin uploads: school logo (image), school name (text), address (text).
+   - These must auto-populate on every certificate template as editable/draggable fields, same system as existing WYSIWYG fields.
+   - PROOF REQUIRED: Upload a logo + school name once, generate a batch, show me the logo appearing correctly on multiple generated PDFs.
+
+3. SIGNATURE IMAGE FIELD
+   - Add a field type "signature image" to the WYSIWYG editor — admin uploads a scanned signature (PNG/JPG), places and resizes it like any other field.
+   - PROOF REQUIRED: Generate a certificate showing the uploaded signature image correctly positioned.
+
+4. QR CODE + VERIFICATION
+   - Every generated certificate gets a unique QR code linking to a verification record (certificate ID, student name, date issued, institution).
+   - Build a minimal verification page/screen (can be local, doesn't need internet if this is fully offline — clarify with me if verification needs to be online-checkable later) that scanning/entering the code brings up that record.
+   - PROOF REQUIRED: Generate one certificate, scan or manually check its QR/code, show me the matching verification record.
+
+5. LICENSE KEY SYSTEM
+   - App requires a license key on first launch, tied to a single machine/institution. Without a valid key, the app runs in "demo mode" only (e.g., watermarked output or limited to 5 certificates).
+   - PROOF REQUIRED: Show me the app rejecting an invalid key, and accepting a valid one to unlock full functionality.
+
+6. ADMIN + STAFF LOGIN
+   - Two roles: Admin (full access — settings, branding, license) and Staff (can only upload CSV and generate certificates).
+   - PROOF REQUIRED: Log in as Staff, confirm settings/branding screens are inaccessible or hidden.
+
+7. 10+ BUILT-IN TEMPLATES
+   - Add at least 9 more certificate designs (varied layouts: achievement, completion, participation, honor roll, etc.) to the existing 1.
+   - PROOF REQUIRED: Show all 10+ templates in the template picker, generate one sample from each.
+
+AFTER EACH NUMBERED ITEM: pause, show me proof, wait for my confirmation before moving to the next.
+
+DO NOT tell me "this is done" unless it is verifiably done by the criteria above. If you're not sure something works, say so and show me the actual test, don't assume.
